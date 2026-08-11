@@ -29,65 +29,64 @@ An end-to-end machine learning system that predicts whether a loan applicant wil
 **How data flows through the system, end to end:**
 
 ```
-┌───────────────────────┐
-│   Raw Applicant Data    │   614 records × 13 features (Loan Prediction dataset)
-└──────────┬──────────────┘
-           │
-           ▼
-┌───────────────────────┐
-│   Preprocessing          │   • Fill missing categorical → mode
-│                          │   • Fill missing LoanAmount → median
-│                          │   • Label-encode categoricals
-└──────────┬──────────────┘
-           │
-           ▼
-┌───────────────────────┐
-│   Feature Engineering    │   • Total_Income = Applicant + Coapplicant income
-│                          │   • Income_to_Loan_Ratio
-│                          │   • Log_LoanAmount, Log_Total_Income
-└──────────┬──────────────┘
-           │
-           ▼
-┌───────────────────────┐
-│   Train/Test Split       │   80/20 stratified split (random_state=42)
-│   + Scaling               │   StandardScaler applied for Logistic Regression
-└──────────┬──────────────┘
-           │
-           ▼
-┌───────────────────────┐
-│   Model Training          │   4 models trained: Logistic Regression,
-│                          │   Random Forest, Gradient Boosting, XGBoost
-└──────────┬──────────────┘
-           │
-           ▼
-┌───────────────────────┐
-│   Hyperparameter          │   GridSearchCV (5-fold CV) on XGBoost
-│   Tuning                  │   → XGBoost (Tuned) = final model
-└──────────┬──────────────┘
-           │
-           ▼
-┌───────────────────────┐
-│   Evaluation               │   Confusion matrices, ROC-AUC curves,
-│                          │   accuracy comparison across all 5 models
-└──────────┬──────────────┘
-           │
-           ▼
-┌───────────────────────┐
-│   SHAP Explainability     │   Per-feature contribution to each
-│                          │   prediction — the "why" behind the "what"
-└──────────┬──────────────┘
-           │
-           ▼
-┌───────────────────────┐
-│   Risk Scoring             │   Each applicant bucketed into
-│                          │   Low / Medium / High risk
-└──────────┬──────────────┘
-           │
-           ▼
-┌───────────────────────┐
-│   Single Applicant         │   Demo cell: feed in one applicant's
-│   Prediction                │   details → prediction + risk tier + explanation
-└───────────────────────┘
+┌───────────────────────────────┐
+│      Raw Applicant Data       │
+└───────────────────────────────┘
+  → 614 records x 13 features (Loan Prediction dataset)
+               │
+               ▼
+┌───────────────────────────────┐
+│         Preprocessing         │
+└───────────────────────────────┘
+  → Fill missing values (mode/median) + label-encode categoricals
+               │
+               ▼
+┌───────────────────────────────┐
+│      Feature Engineering      │
+└───────────────────────────────┘
+  → Total_Income, Income_to_Loan_Ratio, Log transforms
+               │
+               ▼
+┌───────────────────────────────┐
+│  Train/Test Split + Scaling   │
+└───────────────────────────────┘
+  → 80/20 stratified split, StandardScaler for Logistic Regression
+               │
+               ▼
+┌───────────────────────────────┐
+│        Model Training         │
+└───────────────────────────────┘
+  → 4 models: Logistic Regression, Random Forest, Gradient Boosting, XGBoost
+               │
+               ▼
+┌───────────────────────────────┐
+│     Hyperparameter Tuning     │
+└───────────────────────────────┘
+  → GridSearchCV (5-fold CV) on XGBoost -> XGBoost (Tuned) = final model
+               │
+               ▼
+┌───────────────────────────────┐
+│          Evaluation           │
+└───────────────────────────────┘
+  → Confusion matrices, ROC-AUC curves, accuracy comparison
+               │
+               ▼
+┌───────────────────────────────┐
+│      SHAP Explainability      │
+└───────────────────────────────┘
+  → Per-feature contribution to each prediction - the 'why' behind the 'what'
+               │
+               ▼
+┌───────────────────────────────┐
+│         Risk Scoring          │
+└───────────────────────────────┘
+  → Each applicant bucketed into Low / Medium / High risk
+               │
+               ▼
+┌───────────────────────────────┐
+│  Single Applicant Prediction  │
+└───────────────────────────────┘
+  → Demo cell: feed in applicant details -> prediction + risk tier + explanation
 ```
 
 **Why this order matters:** feature engineering is designed to mirror what would happen for a brand-new applicant at inference time (not just a one-off transformation on the training set). SHAP explainability is deliberately placed *after* the final model is chosen — explaining a tuned, production-candidate model is more meaningful than explaining an early draft.
@@ -225,7 +224,7 @@ In lending, a purely accurate black-box model isn't enough — regulations (and 
 | Random Forest | 85.37% | 0.847 |
 | Gradient Boosting | 82.93% | 0.810 |
 | XGBoost | 83.74% | 0.831 |
-| **XGBoost (Tuned)** | **86.18%** | **0.83+** |
+| **XGBoost (Tuned)** | **86.18%** | **~0.84** |
 
 - **Credit_History dominates every explainability method** — SHAP importance, SHAP direction plot, and XGBoost's built-in feature importance all independently rank it #1, with ApplicantIncome and LoanAmount as secondary drivers. Agreement across three separate methods makes this a trustworthy finding, not a fluke of one technique.
 - XGBoost (Tuned) was selected as the final model over Logistic Regression despite matching accuracy — its higher AUC means better-ranked probability estimates, which matters more than raw accuracy when the output feeds into a risk-tiering system rather than a single yes/no decision.
