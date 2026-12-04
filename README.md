@@ -7,9 +7,6 @@
 ## Project Overview
 An end-to-end machine learning system that predicts whether a loan applicant will default, assigns a risk score, and explains the prediction using SHAP (Explainable AI). Designed to support data-driven loan approval decisions in banking and fintech, where a model's output alone isn't enough — the *reason* behind a rejection matters just as much as the prediction itself.
 
----<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/4c792a58-6b88-487d-b041-134921aa5861" />
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/ee870761-0115-487a-8822-c0019f541caf" />
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/cccc2901-b12b-4038-b6d7-f7196378f828" />
 
 
 ## Objectives
