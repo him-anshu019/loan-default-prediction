@@ -313,7 +313,6 @@ Skills: Python, Machine Learning, Data Analysis, Explainable AI
 
 ## Future Improvements
 
-- Deploy the Streamlit app online (Streamlit Community Cloud)
 - Connect to live applicant database
 - Add real-time prediction API
 - Experiment with Neural Networks
