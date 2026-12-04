@@ -95,6 +95,7 @@ An end-to-end machine learning system that predicts whether a loan applicant wil
 ```
 loan-default-prediction/
 ├── loan_default_prediction.ipynb   ← full pipeline: EDA → risk scoring
+├── app.py                          ← Streamlit web app (live predictions + SHAP)
 ├── README.md                       ← this file
 ├── requirements.txt                ← pip-installable dependencies
 ├── .gitignore                      ← excludes checkpoint/cache files
@@ -199,6 +200,7 @@ In lending, a purely accurate black-box model isn't enough — regulations (and 
 - **Explainable AI** — SHAP summary and bar plots for model transparency, cross-validated against XGBoost's built-in feature importance
 - **Risk Scoring System** — Low / Medium / High risk categories per applicant, enabling tiered manual review instead of a binary approve/reject
 - **Single Applicant Prediction** — a demo cell that scores one applicant's data end-to-end, simulating how this would plug into a real approval workflow
+- **Streamlit Web App** — interactive UI where anyone can enter applicant details and get a prediction, risk tier and per-applicant SHAP explanation
 - **Full Visualisations** — EDA, Confusion Matrix, ROC-AUC, SHAP plots, all regenerated directly from code (not static screenshots)
 
 ---
@@ -212,6 +214,7 @@ In lending, a purely accurate black-box model isn't enough — regulations (and 
 | Machine Learning | Scikit-learn, XGBoost |
 | Explainable AI | SHAP |
 | Visualisation | Matplotlib, Seaborn |
+| Web App | Streamlit |
 | Environment | Jupyter Notebook |
 
 ---
@@ -264,6 +267,14 @@ pip install -r requirements.txt
 jupyter notebook loan_default_prediction.ipynb
 ```
 
+### Run the Streamlit web app
+
+```bash
+streamlit run app.py
+```
+
+The app opens in your browser at `http://localhost:8501`. On first launch it trains the tuned XGBoost model (about 30 seconds), then caches it. Enter applicant details in the sidebar and click **Predict** to get the decision, approval probability, risk tier (Low / Medium / High) and a SHAP chart explaining that specific prediction.
+
 ---
 
 ## Requirements
@@ -277,6 +288,7 @@ shap
 matplotlib
 seaborn
 jupyter
+streamlit
 ```
 
 ---
@@ -299,7 +311,7 @@ Skills: Python, Machine Learning, Data Analysis, Explainable AI
 
 ## Future Improvements
 
-- Deploy as Flask web application
+- Deploy the Streamlit app online (Streamlit Community Cloud)
 - Connect to live applicant database
 - Add real-time prediction API
 - Experiment with Neural Networks
