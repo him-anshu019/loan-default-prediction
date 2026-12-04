@@ -8,8 +8,8 @@ import os
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import shap
 import streamlit as st
+import xgboost as xgb
 from sklearn.metrics import accuracy_score, roc_auc_score
 from sklearn.model_selection import GridSearchCV, train_test_split
 from xgboost import XGBClassifier
@@ -85,8 +85,8 @@ def train_model():
         "learning_rate": [0.01, 0.1, 0.2],
     }
     grid = GridSearchCV(
-        XGBClassifier(random_state=42, eval_metric="logloss"),
-        param_grid, cv=5, scoring="roc_auc", n_jobs=-1,
+        XGBClassifier(random_state=42, eval_metric="logloss", n_jobs=1),
+        param_grid, cv=5, scoring="roc_auc", n_jobs=1,  # n_jobs=1 keeps memory low on free hosting
     )
     grid.fit(X_train, y_train)
     model = grid.best_estimator_
@@ -96,8 +96,7 @@ def train_model():
         "auc": roc_auc_score(y_test, model.predict_proba(X_test)[:, 1]),
         "best_params": grid.best_params_,
     }
-    explainer = shap.TreeExplainer(model)
-    return model, explainer, feature_names, metrics
+    return model, feature_names, metrics
 
 
 def risk_tier(prob):
@@ -117,7 +116,7 @@ st.caption("XGBoost (tuned) + SHAP explainability + Low / Medium / High risk sco
 
 try:
     with st.spinner("Training the model for the first time (about 30 seconds)..."):
-        model, explainer, feature_names, metrics = train_model()
+        model, feature_names, metrics = train_model()
 except Exception as e:
     st.error(
         "Could not load the dataset or train the model. Check your internet "
@@ -175,7 +174,9 @@ with tab_predict:
 
         # SHAP explanation for this one applicant
         st.subheader("Why did the model decide this?")
-        shap_vals = explainer.shap_values(applicant_df)[0]
+        # XGBoost's built-in TreeSHAP values (same SHAP values, no heavy extra library)
+        dmat = xgb.DMatrix(applicant_df)
+        shap_vals = model.get_booster().predict(dmat, pred_contribs=True)[0][:-1]
         contrib = (
             pd.Series(shap_vals, index=feature_names)
             .reindex(pd.Series(shap_vals, index=feature_names).abs().sort_values(ascending=False).index)
