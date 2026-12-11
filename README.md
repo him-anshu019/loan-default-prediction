@@ -263,7 +263,7 @@ In lending, a purely accurate black-box model isn't enough — regulations (and 
 ## How to Run
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/loan-default-prediction.git
+git clone https://github.com/him-anshu019/loan-default-prediction.git
 cd loan-default-prediction
 pip install -r requirements.txt
 jupyter notebook loan_default_prediction.ipynb
